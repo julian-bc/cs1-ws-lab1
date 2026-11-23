@@ -12,6 +12,18 @@ flask_app = Flask(__name__)
 flask_app.config["MAX_CONTENT_LENGTH"] = MAX_IMAGE_BYTES + 512 * 1024
 
 @flask_app.before_request
+def _handle_cors_preflight():
+    if request.method == "OPTIONS":
+        return "", 204
+
+@flask_app.after_request
+def _add_cors_headers(response):
+    response.headers["Access-Control-Allow-Origin"] = "*"
+    response.headers["Access-Control-Allow-Headers"] = "Content-Type, x-api-key"
+    response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+    return response
+
+@flask_app.before_request
 def _check_api_key():
     if request.path == "/health":
         return None
